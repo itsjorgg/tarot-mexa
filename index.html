@@ -74,10 +74,8 @@
       .pill-fx.activa { border-color: var(--pink); color: #fff; background: rgba(255, 42, 157, 0.26); box-shadow: 0 0 12px rgba(255, 42, 157, 0.6); }
       .pill-fx.modo-scroll.activa { border-color: var(--green); color: var(--green); background: rgba(57, 255, 20, 0.14); }
 
-      /* Herramientas siempre visibles: mute y glow */
+      /* Herramienta siempre visible: mute */
       #tools { position: absolute; top: calc(var(--margen) + 3rem); right: var(--margen); pointer-events: auto; display: flex; flex-direction: column; align-items: flex-end; gap: 0.5rem; }
-      .glow-ctl { display: flex; align-items: center; gap: 0.5rem; font-size: var(--t-detalle); font-weight: 700; letter-spacing: 0.12em; color: var(--pink); text-shadow: 0 0 8px rgba(255, 42, 157, 0.7); }
-      .glow-ctl input { accent-color: var(--pink); width: 7rem; cursor: pointer; }
 
       @media (max-width: 760px) {
         :root { --margen: 1rem; }
@@ -86,7 +84,6 @@
         #historia { max-width: 100%; padding: 0.8rem 1rem; }
         #hist-texto { font-size: 0.9rem; }
         #tools { top: auto; bottom: 0.4rem; right: 0.4rem; flex-direction: row; align-items: center; }
-        .glow-ctl input { width: 5rem; }
       }
       @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
     </style>
@@ -123,7 +120,6 @@
 
       <aside id="tools" aria-label="Controles generales">
         <button id="btn-mute" class="btn-neon mini" aria-pressed="false">SONIDO: ON [M]</button>
-        <label class="glow-ctl">GLOW <input id="glow" type="range" min="0" max="150" value="100" aria-label="Intensidad del glow" /></label>
       </aside>
 
       <footer id="mixer-panel" class="oculto">

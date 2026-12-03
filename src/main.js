@@ -41,13 +41,12 @@ $('btn-visuales')?.addEventListener('click', () => { sfx(); vista.irAFinal(); })
 $('btn-volver-mixer')?.addEventListener('click', () => { sfx(); vista.irAMixer(); });
 $('btn-play-final')?.addEventListener('click', () => { sfx(); vista.audio.togglePlay(); });
 
-// Herramientas siempre visibles: mute y glow
+// Herramienta siempre visible: mute (el glow ahora es automático por escena)
 const btnMute = $('btn-mute');
 btnMute?.addEventListener('click', () => {
   const mudo = vista.audio.alternarMute();
   btnMute.textContent = mudo ? 'SONIDO: OFF [M]' : 'SONIDO: ON [M]';
   btnMute.setAttribute('aria-pressed', String(mudo));
 });
-$('glow')?.addEventListener('input', (e) => { vista.glowUsuario = e.target.value / 100; });
 
 vista.iniciarLoop();

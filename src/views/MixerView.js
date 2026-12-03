@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import gsap from 'gsap';
-import { obtenerCalidad, nivelCalidad, GLOW } from '../config/calidad.js';
+import { obtenerCalidad, nivelCalidad, glowPorEscena, GLOW_VELOCIDAD, GLOW_VELOCIDAD_MAX } from '../config/calidad.js';
 import { COLORES_MEXA, ASSETS } from '../config/assets.js';
 import { crearTexto3DInflado } from '../core/texto.js';
 import { MotorAudioMexa } from '../core/audio.js';
@@ -79,7 +79,7 @@ export class MixerView {
     this.pt = 0; // progreso objetivo
     this.cancionElegida = false;
     this.entrado = false; // false = postal; true = ya presionó ENTRAR
-    this.glowUsuario = 1; // slider de glow del HUD
+    this.glowActual = 1; // glow suavizado que se aplica al bloom (lo controla la escena)
     this.glowImpulso = 1; // pulso de glow (GSAP) al elegir canción
     this._frames = 0;
     this._acum = 0;
@@ -459,10 +459,14 @@ export class MixerView {
       this._hover();
       this._actualizarUI(p);
 
-      // Glow: preset de calidad x slider del usuario 
-      const wRueda = 1 - S(Math.abs(p - P.RUEDA), 0.03, 0.12);
-      const fEscena = lerp(lerp(1, GLOW.rueda, wRueda), GLOW.final, S(p, 0.7, 0.9));
-      this.post.bloomPass.strength = this.calidad.bloomStrength * this.glowUsuario * fEscena * this.glowImpulso;
+      // Glow automático: lo decide la posición de la cámara en el riel (ver CURVA_GLOW en calidad.js).
+      // Extra por velocidad: mientras la cámara viaja (pt va adelante de p) el glow sube un poco.
+      const velocidad = Math.min(Math.abs(this.pt - this.p) * GLOW_VELOCIDAD, GLOW_VELOCIDAD_MAX);
+      const glowObjetivo = glowPorEscena(p) * (1 + velocidad);
+      this.glowActual += (glowObjetivo - this.glowActual) * (1 - Math.exp(-delta * 8));
+      const fuerza = this.calidad.bloomStrength * this.glowActual * this.glowImpulso;
+      this.post.bloomPass.strength = fuerza;
+      this.post.bloomPass.enabled = fuerza > 0.01; // sin glow (mixer) se apaga el pase y ahorra GPU
 
       this.post.render(tiempo, niveles.bass);
     };
