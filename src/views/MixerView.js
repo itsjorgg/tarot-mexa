@@ -17,7 +17,8 @@ const P = { BOOMBOX: 0.12, RUEDA: 0.3, MIXER: 0.55, FINAL: 1 };
 const ZM = -20; // mixer
 const ZR = -9; // rueda de canciones
 const ZF = -48; // centro de la fase final
-const RIEL = [[0, 10.2], [P.BOOMBOX, 2.7], [0.29, -2.5], [0.31, -2.5], [0.53, ZM + 2.7], [0.57, ZM + 2.7], [0.78, -31], [1, -38]];
+const DIST_MIXER = 4.8; // qué tan lejos queda la cámara de la mixer (más grande = más lejos; antes 2.7)
+const RIEL = [[0, 10.2], [P.BOOMBOX, 2.7], [0.29, -2.5], [0.31, -2.5], [0.53, ZM + DIST_MIXER], [0.57, ZM + DIST_MIXER], [0.78, -31], [1, -38]];
 const S = THREE.MathUtils.smoothstep;
 
 export class MixerView {
