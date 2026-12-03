@@ -101,6 +101,10 @@ export class MixerView {
     this.estrellas = [];
     this.clock = new THREE.Clock();
 
+    this.textoInfoFinal = 'CLIC EN LOS OBJETOS Y BOCINAS PARA LANZARLOS · CADA 10 GOLPES, PERREO TOTAL';
+    const infoFinal = document.getElementById('info-final');
+    if (infoFinal) infoFinal.textContent = this.textoInfoFinal;
+
     this._configurarLuces();
     this._crearEstrellasY2K();
     this._sincronizarKnobsIniciales();
@@ -241,6 +245,10 @@ export class MixerView {
         else this.rueda.irA(i);
         return;
       }
+      if (this.p > 0.9) {
+        this._clicFinal();
+        return;
+      }
       if (!this.dentroDeMixer) return;
       const hits = this.raycaster.intersectObjects(this.mixer3D.interactivos, false);
       if (hits.length > 0) {
@@ -257,6 +265,28 @@ export class MixerView {
       this.renderer.setSize(window.innerWidth, window.innerHeight);
       this.post.resize(window.innerWidth, window.innerHeight);
     });
+  }
+
+  // Fase final: clic en un objeto/bocina = sale volando; clic en el vacío = onda expansiva
+  _clicFinal() {
+    const r = this.visuales.golpear(this.raycaster);
+    if (!r) {
+      this.visuales.golpearVacio(this.raycaster);
+      return;
+    }
+    this.audio.sfxClick();
+    gsap.fromTo(this, { glowImpulso: 1.5 }, { glowImpulso: 1, duration: 0.6, ease: 'expo.out', overwrite: 'auto' });
+    const info = document.getElementById('info-final');
+    const fiesta = r.total % 10 === 0;
+    if (fiesta) {
+      this.visuales.fiesta();
+      gsap.fromTo(this, { glowImpulso: 2.3 }, { glowImpulso: 1, duration: 1.6, ease: 'expo.out', overwrite: 'auto' });
+    }
+    if (info) {
+      info.textContent = fiesta ? '¡PERREO TOTAL!' : `COMBO x${r.combo} · ${r.total} GOLPES`;
+      clearTimeout(this._tInfo);
+      this._tInfo = setTimeout(() => (info.textContent = this.textoInfoFinal), 3000);
+    }
   }
 
   _pMax() {
@@ -354,9 +384,13 @@ export class MixerView {
     let cursor = 'default';
     this.rueda.hover = -1;
     let id = null;
-    if (this.entrado && (this._enRueda() || this.dentroDeMixer)) {
+    const enFinal = this.entrado && this.p > 0.9;
+    if (!enFinal) this.visuales.hover(null);
+    if (this.entrado && (this._enRueda() || this.dentroDeMixer || enFinal)) {
       this.raycaster.setFromCamera(this.ptr, this.camera);
-      if (this._enRueda()) {
+      if (enFinal) {
+        if (this.visuales.hover(this.raycaster)) cursor = 'pointer';
+      } else if (this._enRueda()) {
         const h = this.raycaster.intersectObjects(this.rueda.tarjetas, false)[0];
         if (h) { this.rueda.hover = h.object.userData.i; cursor = 'pointer'; }
       } else {
