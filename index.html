@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Tarot de géneros musicales: la carta del Reggaetón Mexa. Entra al boombox, elige una canción y controla el perreo en una mixer 3D." />
+    <title>Reggaetón Mexa</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Rubik+Bubbles&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+    <style>
+      /* Roles tipográficos (3 familias): Rubik Bubbles = títulos inflados · Great Vibes = cursiva de marca · Space Grotesk = texto e interfaz.
+         Tres tamaños: título, texto y detalle. */
+      :root {
+        --bg: #050308;
+        --pink: #ff2a9d;
+        --green: #39ff14;
+        --blue: #00f0ff;
+        --font-bubble: 'Rubik Bubbles', cursive;
+        --font-script: 'Great Vibes', cursive;
+        --font-tech: 'Space Grotesk', sans-serif;
+        --t-titulo: clamp(1.7rem, 2.6vw, 2.4rem);
+        --t-texto: 1rem;
+        --t-detalle: 0.75rem;
+        --margen: 1.6rem;
+      }
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      html, body { background: var(--bg); color: #fff; font-family: var(--font-tech); font-size: var(--t-texto); overflow: hidden; user-select: none; }
+      #canvas-3d { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 1; display: block; }
+
+      #hud { position: fixed; inset: 0; z-index: 10; pointer-events: none; display: flex; flex-direction: column; justify-content: space-between; padding: var(--margen); }
+      .oculto { opacity: 0; visibility: hidden; }
+      button:focus-visible, input:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+      /* Encabezado */
+      .hud-header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+      .carta-titulo { display: flex; align-items: center; gap: 0.75rem; }
+      .tag-tarot { background: var(--green); color: #050308; font-size: var(--t-detalle); font-weight: 700; letter-spacing: 0.14em; padding: 0.25rem 0.65rem; border-radius: 999px; box-shadow: 0 0 14px rgba(57, 255, 20, 0.75); }
+      .titulo-cursiva { font-family: var(--font-script); font-size: var(--t-titulo); color: var(--pink); text-shadow: 0 0 14px rgba(255, 42, 157, 0.9); }
+      .fase-badge { font-size: var(--t-detalle); letter-spacing: 0.14em; color: var(--blue); border: 1px solid rgba(0, 240, 255, 0.4); background: rgba(5, 3, 8, 0.7); padding: 0.35rem 0.75rem; border-radius: 6px; text-shadow: 0 0 8px rgba(0, 240, 255, 0.75); backdrop-filter: blur(6px); }
+
+      /* Postal: marco editorial sobre la MISMA escena 3D */
+      #postal { position: absolute; inset: var(--margen); pointer-events: none; }
+      .postal-marco { position: absolute; inset: 0; border: 2px solid var(--pink); box-shadow: 0 0 22px rgba(255, 42, 157, 0.45), inset 0 0 22px rgba(255, 42, 157, 0.25); display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 0.7rem; padding: 2rem 1.2rem; text-align: center; background: linear-gradient(to top, rgba(5, 3, 8, 0.9), rgba(5, 3, 8, 0) 60%); }
+      .postal-marco h1 { font-family: var(--font-script); font-weight: 400; font-size: calc(var(--t-titulo) * 2.4); color: var(--pink); text-shadow: 0 0 18px rgba(255, 42, 157, 0.9); line-height: 1; }
+      .lema { font-size: var(--t-texto); letter-spacing: 0.08em; color: #eadcff; max-width: 40ch; line-height: 1.5; }
+      .detalle { font-size: var(--t-detalle); letter-spacing: 0.14em; color: var(--blue); text-shadow: 0 0 8px rgba(0, 240, 255, 0.6); }
+
+      /* Historia: panel editorial */
+      #zona-central { position: absolute; inset: 0; display: flex; align-items: center; padding: 0 var(--margen); pointer-events: none; }
+      #historia { max-width: 22rem; padding: 1.1rem 1.3rem; background: rgba(5, 3, 8, 0.8); border-left: 3px solid var(--pink); border-radius: 0 12px 12px 0; backdrop-filter: blur(8px); display: flex; flex-direction: column; gap: 0.6rem; }
+      #hist-titulo { font-family: var(--font-bubble); font-weight: 400; font-size: var(--t-titulo); line-height: 1.1; color: var(--green); text-shadow: 0 0 12px rgba(57, 255, 20, 0.6); }
+      #hist-texto { font-size: var(--t-texto); line-height: 1.6; color: #efe6ff; max-width: 38ch; }
+
+      /* Botones */
+      .btn-neon { pointer-events: auto; cursor: pointer; background: rgba(8, 5, 14, 0.88); color: var(--green); border: 1.5px solid var(--green); padding: 0.7rem 1.35rem; border-radius: 999px; font-family: var(--font-tech); font-weight: 700; font-size: var(--t-detalle); letter-spacing: 0.12em; box-shadow: 0 0 16px rgba(57, 255, 20, 0.35); transition: all 0.2s ease; }
+      .btn-neon:hover { background: var(--green); color: #050308; box-shadow: 0 0 26px rgba(57, 255, 20, 0.9); }
+      .btn-neon:active { transform: scale(0.96); }
+      .btn-neon.mini { padding: 0.4rem 0.8rem; }
+      .btn-neon.cyan { border-color: var(--blue); color: var(--blue); box-shadow: 0 0 12px rgba(0, 240, 255, 0.28); }
+      .btn-neon.cyan:hover { background: var(--blue); color: #050308; }
+      #btn-entrar { pointer-events: auto; padding: 0.8rem 2.4rem; }
+
+      /* Paneles inferiores */
+      #mixer-panel, #cancion-panel, #final-panel { pointer-events: auto; display: flex; flex-direction: column; align-items: center; gap: 0.55rem; background: rgba(5, 3, 8, 0.82); border: 1px solid rgba(255, 42, 157, 0.4); border-radius: 14px; padding: 0.75rem 1rem; backdrop-filter: blur(8px); }
+      #mixer-panel { align-self: center; }
+      #cancion-panel, #final-panel { position: absolute; bottom: var(--margen); left: 0; right: 0; margin: 0 auto; width: max-content; max-width: calc(100% - 2 * var(--margen)); border-color: rgba(57, 255, 20, 0.4); }
+      .fila-controles { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.45rem; }
+      #nombre-pista { font-size: var(--t-detalle); color: var(--pink); letter-spacing: 0.08em; max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 0.4rem; }
+      #cancion-titulo { font-family: var(--font-bubble); font-size: var(--t-titulo); color: var(--green); text-shadow: 0 0 14px rgba(57, 255, 20, 0.8); }
+      #info-fx, #info-cancion, #info-final { font-size: var(--t-detalle); letter-spacing: 0.1em; color: var(--blue); text-align: center; }
+      .pill-fx { cursor: pointer; background: rgba(18, 11, 28, 0.92); border: 1px solid rgba(255, 255, 255, 0.22); color: #d7c9f2; font-family: var(--font-tech); font-size: var(--t-detalle); font-weight: 700; letter-spacing: 0.09em; padding: 0.34rem 0.68rem; border-radius: 6px; transition: all 0.18s ease; }
+      .pill-fx:hover { border-color: var(--blue); color: #fff; }
+      .pill-fx.activa { border-color: var(--pink); color: #fff; background: rgba(255, 42, 157, 0.26); box-shadow: 0 0 12px rgba(255, 42, 157, 0.6); }
+      .pill-fx.modo-scroll.activa { border-color: var(--green); color: var(--green); background: rgba(57, 255, 20, 0.14); }
+
+      /* Herramientas siempre visibles: mute y glow */
+      #tools { position: absolute; top: calc(var(--margen) + 3rem); right: var(--margen); pointer-events: auto; display: flex; flex-direction: column; align-items: flex-end; gap: 0.5rem; }
+      .glow-ctl { display: flex; align-items: center; gap: 0.5rem; font-size: var(--t-detalle); font-weight: 700; letter-spacing: 0.12em; color: var(--pink); text-shadow: 0 0 8px rgba(255, 42, 157, 0.7); }
+      .glow-ctl input { accent-color: var(--pink); width: 7rem; cursor: pointer; }
+
+      @media (max-width: 760px) {
+        :root { --margen: 1rem; }
+        .tag-tarot { display: none; }
+        #zona-central { align-items: flex-start; padding-top: 5.5rem; }
+        #historia { max-width: 100%; padding: 0.8rem 1rem; }
+        #hist-texto { font-size: 0.9rem; }
+        #tools { top: auto; bottom: 0.4rem; right: 0.4rem; flex-direction: row; align-items: center; }
+        .glow-ctl input { width: 5rem; }
+      }
+      @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+    </style>
+  </head>
+  <body>
+    <canvas id="canvas-3d"></canvas>
+
+    <div id="hud">
+      <header class="hud-header oculto">
+        <div class="carta-titulo">
+          <span class="tag-tarot">TAROT MUSICAL</span>
+          <span class="titulo-cursiva">Reggaetón Mexa</span>
+        </div>
+        <div class="fase-badge" id="fase-texto">FASE 01 // BIENVENIDA</div>
+      </header>
+
+      <section id="postal" aria-label="Postal de entrada">
+        <div class="postal-marco">
+          <p class="detalle">UN MUNDO DIGITAL DEL :</p>
+          <h1>Reggaetón Mexa</h1>
+          <p class="lema">«Quien abra esta carta tendrá el control del perreo»</p>
+          <button id="btn-entrar" class="btn-neon">ENTRAR</button>
+          <p class="detalle">ESPACIO TAMBIÉN ENTRA · [M] SILENCIA</p>
+        </div>
+      </section>
+
+      <div id="zona-central">
+        <article id="historia" class="oculto" aria-live="polite">
+          <p class="detalle" id="hist-kicker">CAPÍTULO I</p>
+          <h2 id="hist-titulo">Título</h2>
+          <p id="hist-texto">Texto</p>
+        </article>
+      </div>
+
+      <aside id="tools" aria-label="Controles generales">
+        <button id="btn-mute" class="btn-neon mini" aria-pressed="false">SONIDO: ON [M]</button>
+        <label class="glow-ctl">GLOW <input id="glow" type="range" min="0" max="150" value="100" aria-label="Intensidad del glow" /></label>
+      </aside>
+
+      <footer id="mixer-panel" class="oculto">
+        <div class="fila-controles">
+          <button id="btn-canciones" class="btn-neon mini">‹ CANCIONES</button>
+          <span id="nombre-pista">—</span>
+          <button id="btn-play" class="btn-neon mini">PLAY / PAUSA [ESPACIO]</button>
+          <button id="btn-reiniciar" class="btn-neon mini cyan">00:00</button>
+          <button id="btn-reset-fx" class="btn-neon mini cyan">LIMPIAR FX</button>
+          <button id="btn-visuales" class="btn-neon mini">VISUALES ›</button>
+        </div>
+        <div class="fila-controles">
+          <button class="pill-fx activa" data-fx="speed">SPEED / PITCH</button>
+          <button class="pill-fx" data-fx="distortion">DISTORSIÓN</button>
+          <button class="pill-fx" data-fx="echo">ECHO</button>
+          <button class="pill-fx" data-fx="wah">WAH FILTER</button>
+          <button class="pill-fx" data-fx="tremolo">TREMOLO</button>
+          <button class="pill-fx" data-fx="pan">3D PAN</button>
+          <button id="btn-scroll-modo" class="pill-fx modo-scroll activa">RUEDA: CONTROLAR FX</button>
+        </div>
+        <p id="info-fx">SELECCIONA UN KNOB 3D O PÍLDORA Y USA LA RUEDA, EL DEDO O ↑ ↓ PARA MODIFICAR EL AUDIO</p>
+      </footer>
+
+      <section id="cancion-panel" class="oculto">
+        <p id="cancion-titulo">2012</p>
+        <div class="fila-controles">
+          <button id="btn-prev" class="btn-neon mini cyan" aria-label="Canción anterior">‹</button>
+          <button id="btn-elegir" class="btn-neon mini">ELEGIR ESTA CANCIÓN</button>
+          <button id="btn-next" class="btn-neon mini cyan" aria-label="Canción siguiente">›</button>
+        </div>
+        <p id="info-cancion">ELIGE UNA CANCIÓN PARA SEGUIR · ← → O CLIC EN LAS PORTADAS · ESPACIO PARA ELEGIR</p>
+      </section>
+
+      <section id="final-panel" class="oculto">
+        <div class="fila-controles">
+          <button id="btn-volver-mixer" class="btn-neon mini cyan">‹ MIXER</button>
+          <button id="btn-play-final" class="btn-neon mini">PLAY / PAUSA [ESPACIO]</button>
+        </div>
+        <p id="info-final">LAS BOCINAS Y LOS OBJETOS 3D SE MUEVEN CON EL BAJO, LOS MEDIOS Y LOS AGUDOS</p>
+      </section>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
