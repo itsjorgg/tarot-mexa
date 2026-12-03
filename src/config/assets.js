@@ -1,5 +1,5 @@
 export const COLORES_MEXA = {
-  negro: 0x050308,
+  negro: 0x0028b3,
   rosa: 0xff2a9d,
   verde: 0x39ff14,
   azul: 0x00f0ff,
@@ -19,7 +19,7 @@ export const ASSETS = {
     { titulo: 'Faltosear', mp3: '/audio/faltosear.mp3', portada: '/textures/faltosear.png' },
     { titulo: 'Mami', mp3: '/audio/mami.mp3', portada: '/textures/mami.png' },
     { titulo: 'Marrana', mp3: '/audio/marrana.mp3', portada: '/textures/marrana.png' },
-    { titulo: 'Tú', mp3: '/audio/tu.mp3', portada: '/textures/tu.png' }
+    { titulo: 'tu eres lo q pido', mp3: '/audio/tu.mp3', portada: '/textures/tu.png' }
   ],
 
   // Fase final: modelos 3D reaccionan al bajo.
